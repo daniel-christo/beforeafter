@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Parser Data Bank</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('https://media1.tenor.com/m/BShXaBf-x_0AAAAd/funky-foxes-dance.gif');
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      padding: 40px;
+      margin: 0;
+      color: #ffb6d9;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 25px;
+      border-radius: 10px;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+
+    textarea {
+      width: 100%;
+      height: 150px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 14px;
+      background-color: #1a1a1a;
+      color: #ffc8dd;
+      border: 1px solid #ff69b4;
+      border-radius: 8px;
+      resize: vertical;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #ff4fc7;
+      box-shadow: 0 0 8px #ff4fc7aa;
+    }
+
+    button {
+      background: #ff69b41a;
+      color: #ffb6d9;
+      border: 1px solid #ff69b4;
+      border-radius: 6px;
+      padding: 12px 25px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      margin-bottom: 20px;
+    }
+
+    button:hover {
+      background: #ff69b4;
+      color: #000;
+      box-shadow: 0 0 10px #ff4fc7aa;
+    }
+
+    .output {
+      font-size: 16px;
+      margin-top: 10px;
+      color: #ffc8dd;
+      text-align: left;
+    }
+
+    .label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+      color: #ff4fc7;
+      text-shadow: 0 0 5px #ff4fc733;
+    }
+
+    .copy-button {
+      margin-top: 8px;
+      background: #ff69b4;
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+
+    .copy-button:hover {
+      background: #ff4fc7;
+      box-shadow: 0 0 10px #ff4fc7aa;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Input Data Mentah</h2>
+  <textarea id="rawInput" placeholder="Contoh: bank : gopay => GOPAY, rek : 085974839893 => 08131702232, acc : Ivan krisanto nahak => Ivan krisanto nahak"></textarea>
+  <button onclick="prosesData()">Proses</button>
+
+  <div class="output">
+    <span class="label">Data Sebelumnya:</span>
+    <div id="beforeOutput">-</div>
+    <button class="copy-button" onclick="copyText('beforeOutput', this)">Copy Data Sebelumnya</button>
+
+    <span class="label">Data Sesudahnya:</span>
+    <div id="afterOutput">-</div>
+    <button class="copy-button" onclick="copyText('afterOutput', this)">Copy Data Sesudahnya</button>
+  </div>
+</div>
+
+<script>
+  function prosesData() {
+    const input = document.getElementById('rawInput').value.trim();
+    if (!input) {
+      alert("Mohon masukkan data mentah.");
+      return;
+    }
+
+    const pairs = input.split(',').map(p => p.trim());
+    const data = {};
+
+    pairs.forEach(pair => {
+      const parts = pair.split('=>').map(s => s.trim());
+      if (parts.length !== 2) return;
+
+      const left = parts[0];  // Contoh: "bank : gopay"
+      const right = parts[1]; // Contoh: "GOPAY"
+
+      const keyValue = left.split(':').map(s => s.trim().toLowerCase());
+      if (keyValue.length !== 2) return;
+
+      const key = keyValue[0];
+      const oldValue = keyValue[1];
+      const newValue = right;
+
+      data[key] = { old: oldValue, new: newValue };
+    });
+
+    const nama = data['acc']?.old || '-';
+    const rekLama = data['rek']?.old || '-';
+    const rekBaru = data['rek']?.new || '-';
+    const bankLama = data['bank']?.old || '-';
+    const bankBaru = data['bank']?.new || '-';
+
+    document.getElementById('beforeOutput').textContent = `${nama} / ${rekLama} / ${bankLama}`;
+    document.getElementById('afterOutput').textContent = `${nama} / ${rekBaru} / ${bankBaru}`;
+  }
+
+  function copyText(elementId, btn) {
+    const text = document.getElementById(elementId).textContent;
+    if (!text || text === '-') {
+      alert('Tidak ada data untuk disalin!');
+      return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = btn.textContent;
+      btn.textContent = 'Tersalin!';
+      setTimeout(() => {
+        btn.textContent = originalText;
+      }, 1500);
+    }).catch(() => {
+      alert('Gagal menyalin ke clipboard.');
+    });
+  }
+</script>
+
+</body>
+</html>
